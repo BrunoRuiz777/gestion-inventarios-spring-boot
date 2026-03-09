@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Inventario Pro - MVP</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f4f7f6; padding: 30px; color: #333; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        h1 { color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 15px; margin-top: 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 25px; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #edf2f7; }
+        th { background-color: #3498db; color: white; font-weight: 600; }
+        tr:hover { background-color: #f8fafc; }
+        .total-box { margin-top: 30px; padding: 20px; background-color: #e8f8f5; border-left: 6px solid #1abc9c; font-size: 1.3em; border-radius: 4px; }
+        .badge { background-color: #e2e8f0; padding: 5px 10px; border-radius: 15px; font-size: 0.9em; color: #475569; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📦 Panel de Control de Inventario</h1>
+    <p>Sistema de gestión con arquitectura MVC y persistencia H2.</p>
+    <div style="background: #e2e8f0; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+        <h3 style="margin-top: 0; color: #334155;">➕ Agregar Nuevo Producto</h3>
+
+        <form action="/guardar" method="post" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+
+            <label>Tipo de Producto:
+                <select name="tipo" required style="width: 100%; padding: 8px;">
+                    <option value="ALIMENTO">🍎 Alimento</option>
+                    <option value="ELECTRONICO">💻 Electrónico</option>
+                </select>
+            </label>
+
+            <label>SKU: <input type="text" name="sku" required style="width: 100%; padding: 8px;"></label>
+            <label>Nombre: <input type="text" name="nombre" required style="width: 100%; padding: 8px;"></label>
+            <label>Precio $: <input type="number" step="0.01" name="precio" required style="width: 100%; padding: 8px;"></label>
+            <label>Stock: <input type="number" name="stock" required style="width: 100%; padding: 8px;"></label>
+
+            <div style="grid-column: span 3; border-top: 1px solid #cbd5e1; padding-top: 10px; margin-top: 5px;">
+                <p style="font-size: 0.85em; color: #64748b; margin-bottom: 5px;">Llenar según el tipo elegido:</p>
+                <div style="display: flex; gap: 15px;">
+                    <label>Caducidad (Alimentos): <input type="date" name="fechaCaducidad"></label>
+                    <label>Marca (Electrónicos): <input type="text" name="marca"></label>
+                    <label>Garantía (Meses): <input type="number" name="garantia" value="0"></label>
+                </div>
+            </div>
+
+            <button type="submit" style="grid-column: span 3; background-color: #3498db; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">
+                💾 Guardar en Inventario
+            </button>
+        </form>
+    </div>
+    <table>
+        <thead>
+        <tr>
+            <th>SKU</th>
+            <th>Nombre</th>
+            <th>Precio Base</th>
+            <th>Stock</th>
+            <th>Detalles (Polimorfismo)</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="producto : ${productos}">
+
+            <td th:text="${producto.codigoSku}"></td>
+            <td th:text="${producto.nombre}"></td>
+            <td th:text="'$' + ${producto.precioBase}"></td>
+
+            <td>
+                <span class="badge" th:text="${producto.stock} + ' unids'"></span>
+            </td>
+
+            <td th:text="${producto.obtenerDetalleEspecial()}" style="font-weight: bold; color: #2980b9;"></td>
+
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="total-box">
+        <strong>💰 Capital Total Inmovilizado: </strong>
+        <span th:text="'$' + ${valorTotal}"></span>
+    </div>
+</div>
+
+</body>
+</html>
