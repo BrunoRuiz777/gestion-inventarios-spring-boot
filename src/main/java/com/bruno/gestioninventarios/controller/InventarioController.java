@@ -1,8 +1,7 @@
 package com.bruno.gestioninventarios.controller;
 
 // 1. IMPORTACIONES: Todas las herramientas y modelos que la clase necesita
-import com.bruno.gestioninventarios.model.Alimento;
-import com.bruno.gestioninventarios.model.Electronico;
+import com.bruno.gestioninventarios.model.*;
 import com.bruno.gestioninventarios.service.InventarioService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -51,22 +50,42 @@ public class InventarioController {
             @RequestParam int stock,
             @RequestParam(required = false) String fechaCaducidad,
             @RequestParam(required = false) String marca,
-            @RequestParam(required = false, defaultValue = "0") int garantia) {
+            @RequestParam(required = false, defaultValue = "0") int garantia,
+            @RequestParam(required = false) String talla) { // <-- ¡AQUÍ VA! Justo antes de la llave {
 
-        // POLIMORFISMO EN ACCIÓN:
-        // Instanciamos la clase hija correspondiente según el 'tipo' seleccionado en el HTML
+        // POLIMORFISMO DE SUBTIPADO:
         if ("ALIMENTO".equals(tipo)) {
             Alimento nuevoAlimento = new Alimento(sku, nombre, precio, stock, fechaCaducidad);
-            // El servicio recibe un Alimento, pero lo trata como un Producto
             inventarioService.registrarProducto(nuevoAlimento);
 
         } else if ("ELECTRONICO".equals(tipo)) {
             Electronico nuevoElectronico = new Electronico(sku, nombre, precio, stock, marca, garantia);
-            // El servicio recibe un Electrónico, pero lo trata como un Producto
             inventarioService.registrarProducto(nuevoElectronico);
+
+            // NUESTRO NUEVO CÓDIGO (Usando la variable talla que recibimos arriba)
+            // ... tu código anterior ...
+            // ... (resto de tu método guardarProductoManual)
+        } else if ("ROPA".equals(tipo)) {
+            Producto nuevaRopa = new Ropa(sku, nombre, precio, stock, talla);
+
+            verificarSiEsDevolvible(nuevaRopa); // Llamamos al auxiliar
+
+            inventarioService.registrarProducto(nuevaRopa);
         }
 
-        // redirect:/ significa "Refresca la página principal para ver el nuevo dato en la tabla"
+        // ¡AQUÍ VA EL RETURN! Pertenece a guardarProductoManual
         return "redirect:/";
+    } // <-- Aquí termina tu @PostMapping
+
+
+    // ==========================================
+    // MÉTODO AUXILIAR (Totalmente independiente)
+    // ==========================================
+    private void verificarSiEsDevolvible(Producto producto) {
+        if (producto instanceof Devolvible pDevolvible) {
+            System.out.println("✅ Este producto se puede devolver.");
+            System.out.println("Política: " + pDevolvible.obtenerPoliticaDevolucion());
+        }
+
     }
-}
+} // <-- Aquí la clase InventarioController
